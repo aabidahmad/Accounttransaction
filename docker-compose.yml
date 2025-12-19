@@ -1,0 +1,29 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: accountdb
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: account-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/accountdb
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: admin123
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+    command: ["java", "-jar", "target/Accounttransaction-0.0.1-SNAPSHOT.jar"]
+
+volumes:
+  postgres-data:
